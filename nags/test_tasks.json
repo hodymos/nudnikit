@@ -1,0 +1,613 @@
+{
+ "prefix": "תזכירי לטוהר",
+ "tasks": [
+  {
+   "task": "להוריד את הפח",
+   "category": "trash"
+  },
+  {
+   "task": "להוריד את הזבל",
+   "category": "trash"
+  },
+  {
+   "task": "לפנות את הפחים למטה",
+   "category": "trash"
+  },
+  {
+   "task": "להחזיר בקבוקים למכולת",
+   "category": "trash"
+  },
+  {
+   "task": "לזרוק את הקרטונים למחזור",
+   "category": "trash"
+  },
+  {
+   "task": "להוציא את האשפה",
+   "category": "trash"
+  },
+  {
+   "task": "לרוקן את המדיח",
+   "category": "dishes"
+  },
+  {
+   "task": "לשטוף כלים",
+   "category": "dishes"
+  },
+  {
+   "task": "להכניס את הכלים למדיח",
+   "category": "dishes"
+  },
+  {
+   "task": "לשטוף את הסירים",
+   "category": "dishes"
+  },
+  {
+   "task": "לתלות כביסה",
+   "category": "laundry"
+  },
+  {
+   "task": "לקפל את הכביסה",
+   "category": "laundry"
+  },
+  {
+   "task": "להפעיל מכונת כביסה",
+   "category": "laundry"
+  },
+  {
+   "task": "להוציא את הכביסה מהמייבש",
+   "category": "laundry"
+  },
+  {
+   "task": "להחליף מצעים",
+   "category": "laundry"
+  },
+  {
+   "task": "לגהץ חולצה לחתונה",
+   "category": "laundry"
+  },
+  {
+   "task": "לשטוף את הרצפה",
+   "category": "cleaning"
+  },
+  {
+   "task": "לנקות את המקלחת",
+   "category": "cleaning"
+  },
+  {
+   "task": "לסדר את הסלון",
+   "category": "cleaning"
+  },
+  {
+   "task": "לשאוב אבק",
+   "category": "cleaning"
+  },
+  {
+   "task": "לנקות את החלונות",
+   "category": "cleaning"
+  },
+  {
+   "task": "לקנות חלב",
+   "category": "shopping"
+  },
+  {
+   "task": "לקנות לחם ולחמניות",
+   "category": "shopping"
+  },
+  {
+   "task": "לעשות קניות בסופר",
+   "category": "shopping"
+  },
+  {
+   "task": "להביא ביצים",
+   "category": "shopping"
+  },
+  {
+   "task": "להזמין משלוח מרמי לוי",
+   "category": "shopping"
+  },
+  {
+   "task": "לקנות פירות לשבוע",
+   "category": "shopping"
+  },
+  {
+   "task": "לבשל ארוחת ערב",
+   "category": "cooking"
+  },
+  {
+   "task": "להפשיר עוף לשבת",
+   "category": "cooking"
+  },
+  {
+   "task": "לחמם אוכל לילדים",
+   "category": "cooking"
+  },
+  {
+   "task": "לאפות עוגה",
+   "category": "cooking"
+  },
+  {
+   "task": "להוציא בשר מהמקפיא",
+   "category": "cooking"
+  },
+  {
+   "task": "להכין כדורי בשר",
+   "category": "cooking"
+  },
+  {
+   "task": "לאסוף את נעמי מהגן",
+   "category": "kids_pickup"
+  },
+  {
+   "task": "לאסוף את שילה מהגן",
+   "category": "kids_pickup"
+  },
+  {
+   "task": "להביא את שירה לגן",
+   "category": "kids_pickup"
+  },
+  {
+   "task": "לאסוף את הילדים מבית הספר",
+   "category": "kids_pickup"
+  },
+  {
+   "task": "לאסוף את נעמי מהצהרון",
+   "category": "kids_pickup"
+  },
+  {
+   "task": "להקפיץ את שילה לחוג",
+   "category": "kids_pickup"
+  },
+  {
+   "task": "לאסוף את הילדים מסבתא",
+   "category": "kids_pickup"
+  },
+  {
+   "task": "לבדוק מה עם ההסעה של נעמי",
+   "category": "kids_pickup"
+  },
+  {
+   "task": "לעשות עם נעמי שיעורי בית בחשבון",
+   "category": "kids_care"
+  },
+  {
+   "task": "להשכיב את הילדים",
+   "category": "kids_care"
+  },
+  {
+   "task": "לקלח את הילדים",
+   "category": "kids_care"
+  },
+  {
+   "task": "להכין תיק לגן",
+   "category": "kids_care"
+  },
+  {
+   "task": "להכין ארוחת עשר לנעמי",
+   "category": "kids_care"
+  },
+  {
+   "task": "לחתום על אישור הורים לטיול",
+   "category": "kids_care"
+  },
+  {
+   "task": "להתקשר לגננת",
+   "category": "calls"
+  },
+  {
+   "task": "לחזור לרונית",
+   "category": "calls"
+  },
+  {
+   "task": "להחזיר טלפון לשכן",
+   "category": "calls"
+  },
+  {
+   "task": "לשלוח הודעה לוועד",
+   "category": "calls"
+  },
+  {
+   "task": "לשלם ארנונה",
+   "category": "bills_admin"
+  },
+  {
+   "task": "לשלם חשבון חשמל",
+   "category": "bills_admin"
+  },
+  {
+   "task": "לחדש את ביטוח הדירה",
+   "category": "bills_admin"
+  },
+  {
+   "task": "למלא טופס לביטוח לאומי",
+   "category": "bills_admin"
+  },
+  {
+   "task": "להתקשר לבנק",
+   "category": "bills_admin"
+  },
+  {
+   "task": "להעביר כסף לגן",
+   "category": "bills_admin"
+  },
+  {
+   "task": "לשלוח קבלות לרואה החשבון",
+   "category": "bills_admin"
+  },
+  {
+   "task": "לחדש דרכון",
+   "category": "bills_admin"
+  },
+  {
+   "task": "לקבוע תור למספרה",
+   "category": "appointments"
+  },
+  {
+   "task": "לקבוע תור לרופא שיניים",
+   "category": "appointments"
+  },
+  {
+   "task": "להסתפר",
+   "category": "appointments"
+  },
+  {
+   "task": "לבטל את התור לקוסמטיקאית",
+   "category": "appointments"
+  },
+  {
+   "task": "לתדלק",
+   "category": "car"
+  },
+  {
+   "task": "לקחת את האוטו לטסט",
+   "category": "car"
+  },
+  {
+   "task": "לקחת את האוטו לטיפול במוסך",
+   "category": "car"
+  },
+  {
+   "task": "לחדש רישיון רכב",
+   "category": "car"
+  },
+  {
+   "task": "לשטוף את האוטו",
+   "category": "car"
+  },
+  {
+   "task": "להחליף צמיג",
+   "category": "car"
+  },
+  {
+   "task": "להאכיל את הכלב",
+   "category": "pets"
+  },
+  {
+   "task": "לטייל עם הכלב",
+   "category": "pets"
+  },
+  {
+   "task": "לנקות את ארגז החול של החתול",
+   "category": "pets"
+  },
+  {
+   "task": "לקנות אוכל לחתול",
+   "category": "pets"
+  },
+  {
+   "task": "לקחת את הכלב לוטרינר",
+   "category": "pets"
+  },
+  {
+   "task": "להשקות את העציצים",
+   "category": "plants"
+  },
+  {
+   "task": "להשקות את הגינה",
+   "category": "plants"
+  },
+  {
+   "task": "לכסח את הדשא",
+   "category": "plants"
+  },
+  {
+   "task": "לשתול את השתילים",
+   "category": "plants"
+  },
+  {
+   "task": "לשלוח מייל ללקוח",
+   "category": "work_study"
+  },
+  {
+   "task": "להגיש את העבודה",
+   "category": "work_study"
+  },
+  {
+   "task": "ללמוד למבחן",
+   "category": "work_study"
+  },
+  {
+   "task": "להכין מצגת להרצאה",
+   "category": "work_study"
+  },
+  {
+   "task": "לשלוח הצעת מחיר",
+   "category": "work_study"
+  },
+  {
+   "task": "להדליק נרות",
+   "category": "shabbat_holiday"
+  },
+  {
+   "task": "להכין חלות לשבת",
+   "category": "shabbat_holiday"
+  },
+  {
+   "task": "לקנות יין לקידוש",
+   "category": "shabbat_holiday"
+  },
+  {
+   "task": "לחבר את הפלטה",
+   "category": "shabbat_holiday"
+  },
+  {
+   "task": "לבנות את הסוכה",
+   "category": "shabbat_holiday"
+  },
+  {
+   "task": "להכין משלוחי מנות",
+   "category": "shabbat_holiday"
+  },
+  {
+   "task": "לקנות מתנה ליום הולדת של נעמה",
+   "category": "social_family"
+  },
+  {
+   "task": "להתקשר לאמא",
+   "category": "social_family"
+  },
+  {
+   "task": "לבקר את סבתא",
+   "category": "social_family"
+  },
+  {
+   "task": "לשלוח ברכה ליום נישואין להורים",
+   "category": "social_family"
+  },
+  {
+   "task": "לקנות מתנה לחתונה",
+   "category": "social_family"
+  },
+  {
+   "task": "להחליף נורה במטבח",
+   "category": "home_fix"
+  },
+  {
+   "task": "להזמין אינסטלטור",
+   "category": "home_fix"
+  },
+  {
+   "task": "לתקן את התריס",
+   "category": "home_fix"
+  },
+  {
+   "task": "לתלות מדף בחדר של שילה",
+   "category": "home_fix"
+  },
+  {
+   "task": "לנקות את הפילטר של המזגן",
+   "category": "home_fix"
+  },
+  {
+   "task": "להחזיר את המכנסיים לחנות",
+   "category": "returns_errands"
+  },
+  {
+   "task": "לאסוף חבילה מהדואר",
+   "category": "returns_errands"
+  },
+  {
+   "task": "להחזיר ספרים לספרייה",
+   "category": "returns_errands"
+  },
+  {
+   "task": "לאסוף את החליפה מהניקוי היבש",
+   "category": "returns_errands"
+  },
+  {
+   "task": "ללכת לחדר כושר",
+   "category": "self_care_fitness"
+  },
+  {
+   "task": "לשתות מים",
+   "category": "self_care_fitness"
+  },
+  {
+   "task": "ללכת לישון מוקדם",
+   "category": "self_care_fitness"
+  },
+  {
+   "task": "לצאת לריצה",
+   "category": "self_care_fitness"
+  },
+  {
+   "task": "לעשות יוגה",
+   "category": "self_care_fitness"
+  },
+  {
+   "task": "לכבות את הגז",
+   "category": "home_safety"
+  },
+  {
+   "task": "לנעול את הדלת",
+   "category": "home_safety"
+  },
+  {
+   "task": "להדליק את הדוד",
+   "category": "home_safety"
+  },
+  {
+   "task": "לכבות את התנור",
+   "category": "home_safety"
+  },
+  {
+   "task": "לקחת את התרופה",
+   "category": "medication"
+  },
+  {
+   "task": "לקנות תרופות",
+   "category": "medication"
+  },
+  {
+   "task": "לתת לשירה אנטיביוטיקה",
+   "category": "medication"
+  },
+  {
+   "task": "לקחת כדור",
+   "category": "medication"
+  },
+  {
+   "task": "לעשות בדיקת דם",
+   "category": "medication"
+  },
+  {
+   "task": "לתת לכלב את הכדור",
+   "category": "medication"
+  },
+  {
+   "task": "לקחת ויטמין די",
+   "category": "medication"
+  },
+  {
+   "task": "לקבוע תור לרופא",
+   "category": "medical"
+  },
+  {
+   "task": "לקחת את נעמי לרופאת ילדים",
+   "category": "medical"
+  },
+  {
+   "task": "להגיע לבדיקה בבית חולים",
+   "category": "medical"
+  },
+  {
+   "task": "להתקשר לקופת חולים",
+   "category": "medical"
+  },
+  {
+   "task": "לקבל הפניה לאורתופד",
+   "category": "medical"
+  },
+  {
+   "task": "ללכת לפיזיותרפיה",
+   "category": "medical"
+  },
+  {
+   "task": "ללכת לניחום אבלים",
+   "category": "condolence_hospital_visit"
+  },
+  {
+   "task": "ללכת לשבעה של אבא של דנה",
+   "category": "condolence_hospital_visit"
+  },
+  {
+   "task": "לבקר את סבא בבית החולים",
+   "category": "condolence_hospital_visit"
+  },
+  {
+   "task": "ללכת להלוויה",
+   "category": "condolence_hospital_visit"
+  },
+  {
+   "task": "ללכת לאזכרה של סבתא",
+   "category": "condolence_hospital_visit"
+  },
+  {
+   "task": "ללכת למקווה",
+   "category": "private_intimate"
+  },
+  {
+   "task": "לקחת גלולה",
+   "category": "private_intimate"
+  },
+  {
+   "task": "לקבוע תור לגינקולוג",
+   "category": "private_intimate"
+  },
+  {
+   "task": "לעשות בדיקת הריון",
+   "category": "private_intimate"
+  },
+  {
+   "task": "לקנות כדורים למדיח",
+   "category": "dishes"
+  },
+  {
+   "task": "לקחת את שילה לכדורגל",
+   "category": "general"
+  },
+  {
+   "task": "לקנות תפוחים",
+   "category": "shopping"
+  },
+  {
+   "task": "לשתות פחות קפה",
+   "category": "self_care_fitness"
+  },
+  {
+   "task": "ללמוד עברית עם נעמי",
+   "category": "work_study"
+  },
+  {
+   "task": "לקנות לחם לסבתא",
+   "category": "social_family"
+  },
+  {
+   "task": "לסדר את הארון",
+   "category": "cleaning"
+  },
+  {
+   "task": "לשלם לגננת",
+   "category": "bills_admin"
+  },
+  {
+   "task": "לחשוב על שם לפרויקט",
+   "category": "work_study"
+  },
+  {
+   "task": "לעשות את מה שאמרתי",
+   "category": "general"
+  },
+  {
+   "task": "לבדוק את הנושא ההוא",
+   "category": "general"
+  },
+  {
+   "task": "לסיים את זה סוף סוף",
+   "category": "general"
+  },
+  {
+   "task": "להירשם לקורס צילום",
+   "category": "general"
+  },
+  {
+   "task": "לאסוף את שירה מהגן כי היא חולה",
+   "category": "kids_pickup",
+   "calm": true
+  },
+  {
+   "task": "לקבוע תור לרופא שיניים בגלל כאב",
+   "category": "appointments",
+   "calm": true
+  },
+  {
+   "task": "להתחיל דיאטה",
+   "category": "general",
+   "calm": true
+  },
+  {
+   "task": "לארוז תיק למילואים",
+   "category": "general",
+   "calm": true
+  }
+ ]
+}
