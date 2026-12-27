@@ -1,5 +1,5 @@
 // הנודניקית service worker: offline shell + push notifications with action buttons.
-const VERSION = 'nud-v1.0.2';
+const VERSION = 'nud-v1.1.0';
 const SHELL = [
   './', './index.html', './styles.css', './manifest.webmanifest',
   './js/main.js', './js/api.js', './js/parse.js', './js/nags.js', './js/logic.js', './js/push.js', './js/config.js',

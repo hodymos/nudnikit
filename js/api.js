@@ -37,6 +37,27 @@ export class MockAPI {
   }
   async updateProfile(p) { this.db.me = { ...this.db.me, ...p }; this._save(); return this.db.me; }
   async people() { return this.db.people; }
+  async myEmail() { return this.db.email || null; }
+  async setEmail(e) { this.db.email = e.trim().toLowerCase(); this._save(); return this.db.email; }
+  async addByEmail(e) {
+    e = e.trim().toLowerCase(); this.db.pending = this.db.pending || [];
+    if (e === this.db.email) return 'self';
+    if (!this.db.pending.includes(e)) this.db.pending.push(e);
+    this._save(); return 'waiting';
+  }
+  async myRequests() { return this.db.requests || []; }
+  async myPending() { return (this.db.pending || []).map(email => ({ email })); }
+  async answerRequest(id, ok) {
+    const r = (this.db.requests || []).find(x => x.from_id === id);
+    this.db.requests = (this.db.requests || []).filter(x => x.from_id !== id);
+    if (ok && r) this.db.people.push({ id: r.from_id, name: r.name, gender: r.gender });
+    this._save(); return ok;
+  }
+  async cancelRequest(e) { this.db.pending = (this.db.pending || []).filter(x => x !== e); this._save(); }
+  async setNickname(id, nick) {
+    const p = this.db.people.find(x => x.id === id); if (!p) return;
+    p.real_name = p.real_name || p.name; p.name = nick?.trim() || p.real_name; this._save();
+  }
   async createInvite() {
     const code = rid(6).toUpperCase();
     this.db.invites[code] = { from: this.uid, created: Date.now() };
@@ -151,7 +172,18 @@ export class SupabaseAPI {
     return this._q(this.sb.from('profiles').upsert({ id: this.uid, name, gender }).select().single());
   }
   async updateProfile(p) { return this._q(this.sb.from('profiles').update(p).eq('id', this.uid).select().single()); }
-  async people() { return (await this._q(this.sb.rpc('my_people'))) || []; }
+  async people() {
+    try { return (await this._q(this.sb.rpc('my_people_v2'))) || []; }
+    catch { return (await this._q(this.sb.rpc('my_people'))) || []; }
+  }
+  async myEmail() { return this._q(this.sb.rpc('my_email')); }
+  async setEmail(e) { return this._q(this.sb.rpc('set_my_email', { p_email: e })); }
+  async addByEmail(e) { return this._q(this.sb.rpc('add_by_email', { p_email: e })); }
+  async myRequests() { try { return (await this._q(this.sb.rpc('my_requests'))) || []; } catch { return []; } }
+  async myPending() { try { return (await this._q(this.sb.rpc('my_pending'))) || []; } catch { return []; } }
+  async answerRequest(id, ok) { const r = await this._q(this.sb.rpc('answer_request', { p_from: id, p_accept: ok })); this._emit({ kind: 'changed' }); return r; }
+  async cancelRequest(e) { return this._q(this.sb.rpc('cancel_request', { p_email: e })); }
+  async setNickname(id, nick) { return this._q(this.sb.rpc('set_nickname', { p_other: id, p_nick: nick || null })); }
   async createInvite() { return this._q(this.sb.rpc('create_invite')); }
   async getInvite(code) { const r = await this._q(this.sb.rpc('get_invite', { p_code: code })); return Array.isArray(r) ? r[0] : r; }
   async acceptInvite(code) { return this._q(this.sb.rpc('accept_invite', { p_code: code })); }

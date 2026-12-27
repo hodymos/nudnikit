@@ -179,3 +179,12 @@ h1,h2,h3,p{margin:0}
 @media (max-height:560px){.ob-hero{margin-top:0}.ob-hero .title{font-size:30px}.ob-hero svg{width:56px;height:56px}.ob-form{margin-top:20px}.onboarding{padding-top:20px}}
 
 @media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
+
+/* email add + requests */
+.add-email { display: flex; gap: 8px; align-items: stretch; margin-top: 12px; }
+.add-email .field { flex: 1; min-width: 0; text-align: left; }
+.field-hint { margin: -4px 0 4px; }
+.req-card { display: flex; gap: 12px; align-items: center; justify-content: space-between; }
+.req-card > span:first-child { display: flex; flex-direction: column; gap: 2px; }
+.req-actions, .row-btns { display: flex; gap: 6px; flex-shrink: 0; }
+input[type=email] { text-align: left; }

@@ -21,6 +21,7 @@ const S = {
 };
 
 const g = (m, f) => (S.me?.gender === 'f' ? f : m);
+const EMAIL_RE = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
 const personById = id => (id === S.me?.id ? { id, name: S.me.name, gender: S.me.gender, self: true } : S.people.find(p => p.id === id));
 const firstName = n => String(n || '').trim().split(/\s+/)[0];
 
@@ -100,8 +101,10 @@ async function afterLogin() {
 }
 
 async function refresh() {
-  const [people, notes, doneCount] = await Promise.all([S.api.people(), S.api.listNotes(), S.api.doneThisWeek()]);
+  const [people, notes, doneCount, requests, pending] = await Promise.all([S.api.people(), S.api.listNotes(), S.api.doneThisWeek(), S.api.myRequests(), S.api.myPending()]);
   S.people = people || []; S.notes = notes || []; S.doneCount = doneCount || 0;
+  S.requests = requests || []; S.pendingEmails = (pending || []).map(x => x.email);
+  if (S.myEmail === undefined) { try { S.myEmail = await S.api.myEmail(); } catch { S.myEmail = null; } }
 }
 
 let refreshTimer;
@@ -181,7 +184,7 @@ async function doAct(note, action) {
 async function submitComposer(text) {
   text = (text ?? S.draft).trim();
   if (!text) { S.ask = g('על מה לנדנד? כתוב כמו שמדברים.', 'על מה לנדנד? כתבי כמו שמדברים.'); render(); return; }
-  const people = S.people.map(p => ({ id: p.id, name: firstName(p.name) }));
+  const people = S.people.flatMap(p => [{ id: p.id, name: firstName(p.name) }, ...(p.real_name && p.real_name !== p.name ? [{ id: p.id, name: firstName(p.real_name) }] : [])]);
   const now = new Date();
   const looksNew = /^(תזכיר|להזכיר|תנדנד|נדנד|לנדנד|תגיד)/.test(text);
   // answering a follow-up question ("למי?" / "מתי?")
@@ -343,6 +346,9 @@ function viewOnboarding() {
     <form class="ob-form" id="obForm">
       <label class="lbl" for="obName">איך קוראים לך?</label>
       <input id="obName" class="field" autocomplete="given-name" enterkeyhint="go" maxlength="30" value="${esc(S.obName || '')}" placeholder="השם הפרטי">
+      <label class="lbl" for="obEmail">המייל שלך</label>
+      <input id="obEmail" class="field" type="email" dir="ltr" autocomplete="email" inputmode="email" maxlength="200" value="${esc(S.obEmail || '')}" placeholder="name@gmail.com">
+      <p class="muted small field-hint">ככה אחרים יוכלו להוסיף אותך. אף אחד לא רואה אותו.</p>
       <span class="lbl">איך לפנות אלייך?</span>
       <div class="seg" role="radiogroup" aria-label="פנייה">
         <button type="button" role="radio" aria-checked="${gsel === 'f'}" class="seg-btn ${gsel === 'f' ? 'on' : ''}" data-act="obg" data-v="f">את</button>
@@ -394,8 +400,9 @@ function viewHome() {
       <div class="lbl mt32">מחוברים</div>
       <div class="people" role="list" aria-label="מחוברים">
         ${circles.map(c => `<div class="person" role="listitem"><span class="ring">${esc(c.inner)}</span><span class="pname">${esc(c.label)}</span></div>`).join('')}
-        <button class="person add" data-act="invite"><span class="ring">+</span><span class="pname">להזמין</span></button>
+        <button class="person add" data-act="invite"><span class="ring">+</span><span class="pname">להוסיף</span></button>
       </div>
+      ${(S.requests || []).map(r => `<div class="card req-card"><span><b>${esc(firstName(r.name))} ${r.gender === 'f' ? 'רוצה' : 'רוצה'} לנדנד ${g('לך', 'לך')}</b><span class="muted small">אם ${g('תאשר', 'תאשרי')}, תוכלו לשלוח תזכורות אחד לשני.</span></span><span class="req-actions"><button class="btn small ghost-dark" data-act="answerReq" data-id="${esc(r.from_id)}" data-v="0">לא</button><button class="btn small green" data-act="answerReq" data-id="${esc(r.from_id)}" data-v="1">לאשר</button></span></div>`).join('')}
       ${pushCard}
       ${viewInstallHint()}
       <div class="row between mt28"><span class="lbl">עוד פתוח</span><span class="muted small">${S.doneCount ? `${S.doneCount === 1 ? 'אחד בוצע' : S.doneCount + ' בוצעו'} השבוע` : ''}</span></div>
@@ -498,15 +505,31 @@ function viewSheet() {
 function viewOverlay() {
   if (!S.overlay) return '';
   if (S.overlay === 'invite') {
-    const link = S.inviteLink || '';
-    return `<div class="dim" data-act="closeOverlay"></div><section tabindex="-1" class="sheet" role="dialog" aria-modal="true" aria-label="הזמנה">
+    const pend = S.pendingEmails || [];
+    return `<div class="dim" data-act="closeOverlay"></div><section tabindex="-1" class="sheet" role="dialog" aria-modal="true" aria-label="להוסיף">
       <div class="handle"></div>
-      <h3 class="sheet-title">להזמין מישהו</h3>
-      <p class="muted">שולחים קישור. מי שמקבל מאשר, ומאותו רגע אפשר לנדנד אחד לשני.</p>
-      ${link ? `<div class="linkbox" dir="ltr">${esc(link)}</div>
-      <div class="actions"><button class="btn ghost-dark" data-act="copyLink">העתקה</button><button class="btn green" data-act="shareLink">שליחה בוואטסאפ</button></div>`
-      : `<div class="muted">רגע, מכינה קישור…</div>`}
-      ${S.api.mode === 'mock' ? '<p class="muted small">במצב הדגמה טוהר כבר מחובר.</p>' : ''}
+      <h3 class="sheet-title">להוסיף מישהו</h3>
+      <p class="muted">${g('כתוב', 'כתבי')} את המייל שלו. ברגע שהוא נכנס לנודניקית עם המייל הזה ומאשר, אפשר לנדנד אחד לשני.</p>
+      <form id="addEmailForm" class="add-email">
+        <input id="addEmail" class="field" type="email" dir="ltr" inputmode="email" autocomplete="off" maxlength="200" placeholder="name@gmail.com" aria-label="מייל">
+        <button class="btn green" type="submit">להוסיף</button>
+      </form>
+      ${!S.myEmail && S.api.mode !== 'mock' ? `<p class="muted small">שימי לב: עוד לא שמרת את המייל שלך בהגדרות, אז אחרים לא יוכלו למצוא אותך.</p>` : ''}
+      ${pend.length ? `<div class="lbl mt22">מחכים לאישור</div>${pend.map(e => `<div class="setrow"><span dir="ltr">${esc(e)}</span><button class="btn small ghost-dark" data-act="cancelPending" data-id="${esc(e)}">ביטול</button></div>`).join('')}` : ''}
+      <div class="lbl mt22">עוד לא ${g('הוריד', 'הורידה')} את האפליקציה?</div>
+      <div class="actions"><button class="btn ghost-dark" data-act="shareApp">לשלוח לו קישור בוואטסאפ</button></div>
+      <button class="link center" data-act="closeOverlay">סגירה</button></section>`;
+  }
+  if (S.overlay === 'rename') {
+    const p = personById(S.renameId) || {};
+    return `<div class="dim" data-act="closeOverlay"></div><section tabindex="-1" class="sheet" role="dialog" aria-modal="true" aria-label="שינוי שם">
+      <div class="handle"></div>
+      <h3 class="sheet-title">איך לקרוא ל${esc(firstName(p.real_name || p.name))}?</h3>
+      <p class="muted">רק ${g('אתה', 'את')} ${g('רואה', 'רואה')} את השם הזה. אפשר גם לכתוב אותו בתזכורת, למשל ״תזכירי ל${esc(firstName(p.name) || 'אהובי')}…״.</p>
+      <form id="renameForm" class="stack">
+        <input id="renameInput" class="field" maxlength="30" value="${esc(p.name || '')}">
+        <div class="actions">${p.real_name && p.real_name !== p.name ? `<button type="button" class="btn ghost-dark" data-act="resetName">לשם המקורי</button>` : ''}<button class="btn green" type="submit">שמירה</button></div>
+      </form>
       <button class="link center" data-act="closeOverlay">סגירה</button></section>`;
   }
   if (S.overlay === 'join') {
@@ -548,6 +571,8 @@ function viewSettings() {
         <button type="button" role="radio" aria-checked="${sg === 'f'}" class="seg-btn ${sg === 'f' ? 'on' : ''}" data-act="setg" data-v="f">את</button>
         <button type="button" role="radio" aria-checked="${sg === 'm'}" class="seg-btn ${sg === 'm' ? 'on' : ''}" data-act="setg" data-v="m">אתה</button>
       </div>
+      <label class="lbl" for="setEmail">המייל שלי</label>
+      <input id="setEmail" class="field" type="email" dir="ltr" inputmode="email" maxlength="200" value="${esc(S.myEmail || '')}" placeholder="name@gmail.com">
       <button class="btn ghost-dark" type="submit">שמירה</button>
     </form>
     <div class="lbl mt22">התראות</div>
@@ -569,7 +594,7 @@ function viewSettings() {
       })()}
     </details>
     <div class="lbl mt22">מחוברים</div>
-    ${S.people.length ? S.people.map(p => `<div class="setrow"><span>${esc(p.name)}</span><button class="btn small ghost-dark" data-act="askDisconnect" data-id="${esc(p.id)}">ניתוק</button></div>`).join('') : '<p class="muted">עוד אין. אפשר להזמין מהמסך הראשי.</p>'}
+    ${S.people.length ? S.people.map(p => `<div class="setrow"><span>${esc(p.name)}${p.real_name && p.real_name !== p.name ? ` <span class="muted small">(${esc(p.real_name)})</span>` : ''}</span><span class="row-btns"><button class="btn small ghost-dark" data-act="rename" data-id="${esc(p.id)}">שינוי שם</button><button class="btn small ghost-dark" data-act="askDisconnect" data-id="${esc(p.id)}">ניתוק</button></span></div>`).join('') : '<p class="muted">עוד אין. אפשר להוסיף מהמסך הראשי.</p>'}
     ${S.api.mode === 'mock' ? `<div class="lbl mt22">מצב הדגמה</div><div class="setrow"><span>אין חיבור לשרת. הכול נשמר רק בטלפון הזה.</span><button class="btn small ghost-dark" data-act="resetMock">איפוס</button></div>` : ''}
     <p class="muted small mt22 center-text">הנודניקית · גרסה 1.0</p>
     <button class="link center" data-act="closeOverlay">סגירה</button>
@@ -599,12 +624,36 @@ function bind() {
     ob.addEventListener('submit', async e => {
       e.preventDefault();
       const name = document.getElementById('obName').value.trim();
+      const email = document.getElementById('obEmail').value.trim();
       if (!name) { document.getElementById('obName').focus(); return; }
+      if (!EMAIL_RE.test(email)) { toast('צריך מייל תקין, כדי שיוכלו להוסיף אותך.'); document.getElementById('obEmail').focus(); return; }
       S.me = await S.api.onboard({ name, gender: S.obGender || 'f' });
+      try { S.myEmail = await S.api.setEmail(email); }
+      catch (err) { S.myEmail = null; toast(/taken/.test(err?.message || '') ? 'המייל הזה כבר רשום אצל מישהו אחר. אפשר לעדכן בהגדרות.' : 'לא הצלחתי לשמור את המייל. אפשר לעדכן בהגדרות.'); }
       await afterLogin();
     });
     document.getElementById('obName').addEventListener('input', e => { S.obName = e.target.value; });
+    document.getElementById('obEmail').addEventListener('input', e => { S.obEmail = e.target.value; });
   }
+  const addF = document.getElementById('addEmailForm');
+  if (addF) addF.addEventListener('submit', async e => {
+    e.preventDefault();
+    const v = document.getElementById('addEmail').value.trim();
+    if (!EMAIL_RE.test(v)) { toast('המייל לא נראה תקין.'); return; }
+    try {
+      const r = await S.api.addByEmail(v);
+      await refresh();
+      toast({ connected: 'מחוברים! אפשר לנדנד.', requested: 'שלחתי בקשה. כשיאשר, תתחברו.', waiting: 'שמרתי. כשייכנס לנודניקית עם המייל הזה, הוא יקבל בקשה לאשר.', self: 'זה המייל שלך 🙂' }[r] || 'נשמר.');
+      if (r !== 'self') { S.overlay = r === 'connected' ? null : 'invite'; }
+      render();
+    } catch (err) { toast(/too many/.test(err?.message || '') ? 'יותר מדי בקשות היום. מחר.' : 'לא הצלחתי להוסיף. נסו שוב.'); }
+  });
+  const renF = document.getElementById('renameForm');
+  if (renF) renF.addEventListener('submit', async e => {
+    e.preventDefault();
+    try { await S.api.setNickname(S.renameId, document.getElementById('renameInput').value.trim()); await refresh(); S.overlay = 'settings'; toast('השם עודכן.'); render(); }
+    catch { toast('לא הצלחתי לשנות. נסו שוב.'); }
+  });
   const comp = document.getElementById('composer');
   if (comp) {
     const inp = document.getElementById('draft');
@@ -619,6 +668,12 @@ function bind() {
     const name = document.getElementById('setName').value.trim();
     if (!name) return;
     S.me = await S.api.updateProfile({ name, gender: S.setGender || S.me.gender });
+    const em = document.getElementById('setEmail').value.trim();
+    if (em && em.toLowerCase() !== (S.myEmail || '')) {
+      if (!EMAIL_RE.test(em)) { toast('המייל לא נראה תקין.'); return; }
+      try { S.myEmail = await S.api.setEmail(em); }
+      catch (err) { toast(/taken/.test(err?.message || '') ? 'המייל הזה כבר רשום אצל מישהו אחר.' : 'לא הצלחתי לשמור את המייל.'); return; }
+    }
     toast('נשמר.');
   });
   $app.querySelectorAll('[data-swipe]').forEach(bindSwipe);
@@ -674,20 +729,21 @@ async function onClick(e) {
     case 'send': sendConfirm(); break;
     case 'settings': S.overlay = 'settings'; S.setGender = null; render(); break;
     case 'closeOverlay': S.overlay = null; render(); break;
-    case 'invite':
-      S.overlay = 'invite'; S.inviteLink = null; render();
-      try {
-        const code = await S.api.createInvite();
-        S.inviteLink = `${location.origin}${location.pathname}#join=${code}`;
-      } catch { toast('לא הצלחתי ליצור קישור. נסו שוב.'); S.overlay = null; }
-      render(); break;
-    case 'copyLink': try { await navigator.clipboard.writeText(S.inviteLink); toast('הקישור הועתק.'); } catch { toast('לא הצלחתי להעתיק. אפשר לסמן ולהעתיק ידנית.'); } break;
-    case 'shareLink': {
-      const text = `${firstName(S.me.name)} ${g('רוצה', 'רוצה')} שהנודניקית תזכיר לנו דברים. מצטרפים כאן: ${S.inviteLink}`;
+    case 'invite': S.overlay = 'invite'; render(); setTimeout(() => document.getElementById('addEmail')?.focus(), 50); break;
+    case 'shareApp': {
+      const url = `${location.origin}${location.pathname}`;
+      const text = `${firstName(S.me.name)} ${g('רוצה', 'רוצה')} שהנודניקית תזכיר לנו דברים. ${g('תוריד', 'תורידי')} כאן ותיכנס עם המייל שלך: ${url}`;
       if (navigator.share) { try { await navigator.share({ text }); break; } catch {} }
       location.href = 'https://wa.me/?text=' + encodeURIComponent(text);
       break;
     }
+    case 'cancelPending': try { await S.api.cancelRequest(id); await refresh(); render(); } catch { toast('לא הצלחתי לבטל. נסו שוב.'); } break;
+    case 'answerReq':
+      try { await S.api.answerRequest(id, el.dataset.v === '1'); await refresh(); toast(el.dataset.v === '1' ? 'מחוברים. מעכשיו אני מתווכת ביניכם.' : 'בסדר, לא חיברתי.'); render(); }
+      catch { toast('לא הצלחתי. נסו שוב.'); }
+      break;
+    case 'rename': S.renameId = id; S.overlay = 'rename'; render(); setTimeout(() => document.getElementById('renameInput')?.select(), 50); break;
+    case 'resetName': try { await S.api.setNickname(S.renameId, null); await refresh(); S.overlay = 'settings'; render(); } catch { toast('לא הצלחתי. נסו שוב.'); } break;
     case 'acceptJoin':
       try { await S.api.acceptInvite(S.joinCode); S.joinCode = null; S.overlay = null; await refresh(); toast('מחוברים. מעכשיו אני מתווכת ביניכם.'); }
       catch (err) { toast(/expired|used|invalid/.test(err?.message || '') ? 'הקישור כבר לא בתוקף.' : 'לא הצלחתי לאשר. נסו שוב.'); S.overlay = null; S.joinCode = null; }
